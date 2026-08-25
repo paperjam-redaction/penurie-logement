@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logement : le seuil de bascule — Paperjam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --ink:#000000;
+    --ink-soft:#1A1A1A;
+    --muted:#6B6B6B;
+    --hairline:#E5E5E5;
+    --rule:#000000;
+    /* Ochre/moutarde Paperjam [teinte à valider avec la charte] */
+    --pj-yellow:#C89419;
+    --pj-yellow-soft:#F5EAC7;
+    --pj-yellow-wash:#FBF4DD;
+    --alert:#B91C1C;
+    --ok:#0A6E3D;
+    --est:#8A8A8A;
+    --serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+    --mono:'JetBrains Mono','SF Mono','Cascadia Mono',ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:16px}
+  body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+  .page{max-width:960px;margin:0 auto;padding:24px 24px 72px}
+
+  /* ============ EN-TÊTE ÉDITORIAL ============ */
+  .kicker{
+    font-family:var(--sans);
+    font-size:12px;
+    color:var(--pj-yellow);
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    margin-bottom:22px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(30px,4.4vw,48px);
+    line-height:1.08;
+    letter-spacing:-.015em;
+    max-width:820px;
+    margin-bottom:22px;
+  }
+  .chapo{
+    font-family:var(--serif);
+    font-size:19px;
+    line-height:1.48;
+    color:var(--ink-soft);
+    font-weight:400;
+    max-width:780px;
+    margin-bottom:24px;
+  }
+  .byline{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0 10px;
+    align-items:center;
+    padding-top:16px;
+    border-top:1px solid var(--rule);
+    font-family:var(--sans);
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:56px;
+  }
+  .byline b{color:var(--ink);font-weight:600}
+  .byline .sep{color:var(--muted)}
+
+  /* ============ CORPS ÉDITORIAL ============ */
+  section{margin-bottom:56px}
+  h2{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:26px;
+    line-height:1.18;
+    letter-spacing:-.005em;
+    margin-bottom:18px;
+    padding-left:14px;
+    position:relative;
+  }
+  h2::before{
+    content:"";
+    position:absolute;
+    left:0;top:8px;bottom:8px;
+    width:4px;
+    background:var(--pj-yellow);
+  }
+  p{
+    max-width:780px;
+    margin-bottom:14px;
+    color:var(--ink-soft);
+    font-size:16.5px;
+    line-height:1.55;
+  }
+  p strong,p b{color:var(--ink);font-weight:600}
+
+  /* ============ SIGNATURE : chiffres surlignés ============ */
+  .figures{
+    display:grid;
+    gap:0;
+    border-top:2px solid var(--rule);
+    border-bottom:2px solid var(--rule);
+    margin:26px 0;
+  }
+  @media(min-width:720px){
+    .figures.split4{grid-template-columns:repeat(4,1fr)}
+    .figures.split3{grid-template-columns:repeat(3,1fr)}
+  }
+  .fig{
+    padding:20px 22px 22px;
+    border-bottom:1px solid var(--hairline);
+  }
+  @media(min-width:720px){
+    .fig{border-bottom:none;border-right:1px solid var(--hairline)}
+    .fig:last-child{border-right:none}
+  }
+  .fig:last-child{border-bottom:none}
+  .fig-code{
+    font-family:var(--sans);
+    font-size:10.5px;
+    color:var(--pj-yellow);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:700;
+    margin-bottom:14px;
+  }
+  .fig-val{
+    display:inline-block;
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(30px,4.6vw,44px);
+    letter-spacing:-.02em;
+    line-height:1;
+    color:var(--ink);
+    background:linear-gradient(180deg,transparent 62%,var(--pj-yellow-soft) 62%,var(--pj-yellow-soft) 92%,transparent 92%);
+    padding:0 4px;
+  }
+  .fig-val.plain{background:none;padding:0}
+  .fig-lab{
+    margin-top:14px;
+    font-family:var(--sans);
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  /* ============ CONTRÔLES ============ */
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:22px;
+    background:var(--pj-yellow-wash);
+    border:1px solid var(--pj-yellow);
+    padding:18px 20px;
+    margin-bottom:20px;
+  }
+  .ctrl label{
+    display:block;
+    font-family:var(--sans);
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .ctrl input[type=number],.ctrl select{
+    font-family:var(--mono);
+    font-size:13.5px;
+    padding:7px 10px;
+    border:1px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    width:108px;
+    border-radius:0;
+  }
+  .ctrl input[type=number]:focus,.ctrl select:focus{
+    outline:2px solid var(--pj-yellow);
+    outline-offset:-1px;
+  }
+  .ctrl input[type=range]{
+    width:160px;
+    accent-color:var(--pj-yellow);
+    vertical-align:middle;
+  }
+  .ctrl .rv{
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    margin-left:8px;
+    color:var(--ink);
+  }
+  .est-tag{
+    display:inline-block;
+    font-family:var(--sans);
+    font-size:9.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--pj-yellow);
+    padding:1px 0;
+    vertical-align:middle;
+    margin-left:6px;
+    font-weight:700;
+  }
+
+  /* ============ PANNEAUX & GRAPHIQUES ============ */
+  .panel{
+    background:#fff;
+    padding:22px 24px;
+    border:1px solid var(--hairline);
+  }
+  .grid{display:grid;gap:16px}
+  @media(min-width:720px){.g2{grid-template-columns:1fr 1fr}}
+
+  svg{display:block;width:100%;height:auto}
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    font-family:var(--sans);
+    font-size:12px;
+    color:var(--muted);
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--hairline);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;display:inline-block}
+  .dot.line{height:3px;width:20px}
+
+  /* ============ TABLES ============ */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{
+    font-family:var(--sans);
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    text-align:right;
+    padding:11px 12px;
+    border-bottom:2px solid var(--rule);
+    color:var(--ink);
+    font-weight:600;
+  }
+  th:first-child,td:first-child{text-align:left}
+  td{
+    font-family:var(--mono);
+    text-align:right;
+    padding:10px 12px;
+    border-bottom:1px solid var(--hairline);
+    color:var(--ink);
+  }
+  td.pos{color:var(--ok);font-weight:600}
+  td.neg{font-weight:600}
+  td.highlight{background:var(--pj-yellow-soft);font-weight:600}
+  tr.hl td{background:var(--pj-yellow-wash)}
+
+  /* ============ BLOC RÉSULTAT (moment ochre fort) ============ */
+  .outcome{
+    background:var(--pj-yellow);
+    color:var(--ink);
+    padding:24px 28px;
+    margin-top:24px;
+    border:none;
+  }
+  .outcome .lab{
+    display:inline-block;
+    background:var(--ink);
+    color:var(--pj-yellow);
+    font-family:var(--sans);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    padding:3px 8px 2px;
+    margin-bottom:14px;
+    font-weight:700;
+  }
+  .outcome p{
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.55;
+    color:var(--ink);
+    font-weight:400;
+    max-width:none;
+  }
+  .outcome b{font-family:var(--mono);font-weight:600}
+
+  /* ============ PIED DE PAGE ============ */
+  footer{
+    border-top:2px solid var(--rule);
+    padding-top:24px;
+    margin-top:56px;
+    font-family:var(--sans);
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.75;
+  }
+  footer b{color:var(--ink);font-weight:600}
+  .src-tag{
+    font-family:var(--sans);
+    font-size:10.5px;
+    color:var(--muted);
+    margin-top:10px;
+    line-height:1.55;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ================ § 1 · HISTORIQUE ================ -->
+<section>
+<h2>Production historique 1970–2025 et seuils calculés</h2>
+<div class="figures split4">
+  <div class="fig"><div class="fig-code">Fig · 1.1</div><div class="fig-val plain" id="ckMoy52">—</div><div class="fig-lab">moyenne annuelle 1970–2022 (53&nbsp;ans, officiel STATEC)</div></div>
+  <div class="fig"><div class="fig-code">Fig · 1.2</div><div class="fig-val plain" id="ckMoy01">—</div><div class="fig-lab">moyenne annuelle 2001–2024 (2022 officiel&nbsp;+ estimations 2023-24)</div></div>
+  <div class="fig"><div class="fig-code">Fig · 1.3</div><div class="fig-val">3 541</div><div class="fig-lab">logements autorisés en 2025 (année pleine, QP n°4147) — plus bas depuis 2001</div></div>
+  <div class="fig"><div class="fig-code">Fig · 1.4</div><div class="fig-val">−20,1 %</div><div class="fig-lab">autorisations 2025 vs 2023 (4&nbsp;431 → 3&nbsp;541)</div></div>
+</div>
+<div class="panel">
+  <div id="chartHist"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--ink)"></span>Achevés (officiel)</span>
+    <span><span class="dot" style="background:repeating-linear-gradient(45deg,var(--muted),var(--muted) 3px,#fff 3px,#fff 6px)"></span>Achevés (estimation)</span>
+    <span><span class="dot line" style="background:var(--muted)"></span>Autorisés</span>
+    <span><span class="dot line" style="background:var(--ink)"></span>Seuil de résorption (LISER)</span>
+  </div>
+</div>
+<p>Barres&nbsp;: logements achevés (LUSTAT DF_D4200, 1970–2022&nbsp;; hachuré&nbsp;= estimations 2023–2024, éditables ci-dessous). <b>Ligne 2022 (3&nbsp;471) ajoutée par STATEC dans la mise à jour du 1er mai 2026.</b> Ligne&nbsp;: logements autorisés (DF_D4100 1998–2022&nbsp;; <b>2023–2025 année pleine, QP n°4147</b> — remplace les partiels 9&nbsp;mois). Les deux lignes horizontales sont les seuils calculés par le modèle.</p>
+</section>
+
+<!-- ================ § 2 · DÉFICIT ================ -->
+<section>
+<h2>Déficit accumulé fin 2024</h2>
+<p>Stock ancré sur les recensements (171&nbsp;834 logements habités en&nbsp;2001, 250&nbsp;325 en&nbsp;2021 — interpolation linéaire validée STATEC), prolongé par le chiffre officiel 2022 (3&nbsp;471, STATEC DF_D4200) et les estimations 2023–2024. Besoin&nbsp;= population résidente au 31/12/2024 (LUSTAT DF_B1100) divisée par la taille moyenne des ménages.</p>
+<div class="controls">
+  <div class="ctrl"><label>Taille des ménages</label><input type="number" id="inHH" value="2.50" step="0.01" min="2" max="3"></div>
+  <div class="ctrl"><label>Achevés 2023 <span class="est-tag">est.</span></label><input type="number" id="inE23" value="3300" step="100"></div>
+  <div class="ctrl"><label>Achevés 2024 <span class="est-tag">est.</span></label><input type="number" id="inE24" value="3000" step="100"></div>
+  <div class="ctrl"><label>Croissance pop./an</label><input type="number" id="inPG" value="11500" step="500"></div>
+  <div class="ctrl"><label>Remplacement (%/an)</label><input type="number" id="inDEST" value="0.20" step="0.05" min="0" max="1"></div>
+</div>
+<div class="figures split4">
+  <div class="fig"><div class="fig-code">Fig · 2.1</div><div class="fig-val plain" id="ckStock">—</div><div class="fig-lab">stock de logements fin&nbsp;2024</div></div>
+  <div class="fig"><div class="fig-code">Fig · 2.2</div><div class="fig-val plain" id="ckBesoin">—</div><div class="fig-lab">besoin (ménages) fin&nbsp;2024</div></div>
+  <div class="fig"><div class="fig-code">Fig · 2.3</div><div class="fig-val" id="ckDeficit">—</div><div class="fig-lab">déficit accumulé fin&nbsp;2024</div></div>
+  <div class="fig"><div class="fig-code">Fig · 2.4</div><div class="fig-val" id="ckSeuil">—</div><div class="fig-lab">seuil de stabilisation calculé (nouveaux ménages + remplacement)</div></div>
+</div>
+</section>
+
+<!-- ================ § 3 · BORNE HAUTE ================ -->
+<section>
+<h2>Test de robustesse&nbsp;: la borne haute par les autorisations</h2>
+<p><b>Nouveau module (QP n°4147).</b> Les achèvements d'une année ne peuvent structurellement excéder les autorisations délivrées quelques années plus tôt&nbsp;: les permis en année pleine 2023–2025 bornent donc la production livrable à horizon 2025–2028. Le test&nbsp;: la conclusion de l'étude tient-elle <em>même dans l'hypothèse la plus favorable</em> (100&nbsp;% des permis concrétisés)&nbsp;?</p>
+<div class="controls">
+  <div class="ctrl"><label>Décalage permis → achèvement</label>
+    <select id="inLag"><option value="2">2 ans</option><option value="3" selected>3 ans</option></select></div>
+  <div class="ctrl"><label>Taux de concrétisation</label>
+    <input type="range" id="inTaux" min="60" max="100" value="100" step="5"><span class="rv" id="rvTaux">100 %</span></div>
+</div>
+<div class="panel"><table id="tblBorne"></table></div>
+<div class="outcome">
+  <div class="lab">Résultat du test</div>
+  <p id="verdictBorne">—</p>
+</div>
+</section>
+
+<!-- ================ § 4 · RÉSORPTION ================ -->
+<section>
+<h2>À quel rythme le déficit se résorbe-t-il&nbsp;?</h2>
+<p>Pour chaque rythme de construction constant à partir de 2025, année de résorption complète du déficit calculé au §&nbsp;2 (croissance démographique et remplacement du stock inclus). Les lignes surlignées correspondent aux niveaux d'autorisations 2023–2025 de la QP n°4147.</p>
+<div class="panel"><table id="tblResorption"></table></div>
+</section>
+
+<!-- ================ § 5 · FAISCEAU ================ -->
+<section>
+<h2>Faisceau d'indices convergents (QP n°4147)</h2>
+<p>Quatre séries indépendantes, trois administrations (STATEC, CSSF, AED). Aucune n'est compatible avec un scénario où la production réelle 2023–2025 aurait dépassé les estimations du §&nbsp;2. C'est la triangulation qui fonde la méthode par indicateurs indirects, rendue nécessaire par l'absence de données officielles d'achèvement pour 2023–2025 — la ligne 2022 étant désormais disponible (STATEC DF_D4200, mise à jour du 1er&nbsp;mai 2026), tandis que la QP n°4147 du 6&nbsp;juillet 2026 présentait encore ces données comme indisponibles. <b>Validation ex post</b>&nbsp;: pour 2022, la seule année pour laquelle STATEC a publié depuis, l'estimation antérieure du modèle par proxy fiscal (3&nbsp;500) est confirmée à 0,8&nbsp;% près par la donnée officielle (3&nbsp;471).</p>
+<div class="grid g2">
+  <div class="panel"><div id="chartVEFA"></div><div class="src-tag">Actes VEFA enregistrés (AED, via QP n°4147). 2026&nbsp;: 5&nbsp;premiers mois.</div></div>
+  <div class="panel"><div id="chartCredit"></div><div class="src-tag">Nouveaux crédits immobiliers, en milliards € (CSSF, via QP n°4147).</div></div>
+  <div class="panel"><div id="chartEmploi"></div><div class="src-tag">Emploi dans la construction (STATEC, via QP n°4147).</div></div>
+  <div class="panel"><div id="chartAbordable"></div><div class="src-tag">Achèvements Fonds du Logement + SNHBM (rapports annuels, via QP n°4147) vs liste d'attente RENLA au 1/4/2026.</div></div>
+</div>
+<div class="figures split3">
+  <div class="fig"><div class="fig-code">Fig · 5.1</div><div class="fig-val">9 486</div><div class="fig-lab">ménages sur la liste d'attente nationale RENLA (1er&nbsp;avril&nbsp;2026) — pour 404 logements abordables livrés en&nbsp;2025</div></div>
+  <div class="fig"><div class="fig-code">Fig · 5.2</div><div class="fig-val">−4 038</div><div class="fig-lab">emplois dans la construction entre 2022 (51&nbsp;440) et 2025 (47&nbsp;402) — troisième année consécutive de baisse</div></div>
+  <div class="fig"><div class="fig-code">Fig · 5.3</div><div class="fig-val plain">2 562</div><div class="fig-lab">logements abordables «&nbsp;en réalisation&nbsp;» fin 2025 (FdL 1&nbsp;227 + SNHBM 1&nbsp;335) — montée en charge à horizon décalé</div></div>
+</div>
+</section>
+
+<footer>
+<b>Sources.</b> LUSTAT/STATEC DF_D4200 (logements achevés 1970–2021), DF_D4100 (autorisations 1998–2022), DF_B1100 (population), DF_B1756 (recensements&nbsp;: 171&nbsp;834 logements habités en&nbsp;2001&nbsp;; 250&nbsp;325 en&nbsp;2021)&nbsp;· Réponse à la question parlementaire n°4147 du 6&nbsp;juillet&nbsp;2026 (autorisations année pleine 2023–2025, actes VEFA, crédits CSSF, emploi et entreprises de la construction, achèvements FdL/SNHBM, RENLA)&nbsp;· Eurostat, Demography of Europe 2025 (projection moyenne ~11&nbsp;500&nbsp;hab./an, 2022–2050, susceptible de variations annuelles)&nbsp;· LISER (objectif 6&nbsp;500 logements/an).<br>
+<b>Statut des données.</b> Les achèvements 2023–2024 sont des <b>estimations</b> par proxy (aucune donnée officielle publiée pour ces années&nbsp;; lacune confirmée par la QP n°4147 du 6&nbsp;juillet 2026). La ligne 2022 (3&nbsp;471) a été publiée par STATEC (DF_D4200) dans la mise à jour du 1er mai 2026&nbsp;— l'estimation antérieure du modèle (3&nbsp;500) est validée à 0,8&nbsp;% près. Le modèle, ses ancrages censitaires et son interpolation 2001–2021 ont été validés par le STATEC. Calculs&nbsp;: modèle propre — Paperjam.
+</footer>
+</div>
+
+<script>
+"use strict";
+// ==================== DONNÉES ====================
+const ACHEVES={1970:1777,1971:1984,1972:2235,1973:2468,1974:3408,1975:3308,1976:3342,1977:2809,1978:2543,1979:2177,1980:2011,1981:1996,1982:1768,1983:1699,1984:1363,1985:1340,1986:1417,1987:1475,1988:1746,1989:1940,1990:2543,1991:2699,1992:2982,1993:3294,1994:2732,1995:2713,1996:2242,1997:2277,1998:2572,1999:3067,2000:1671,2001:2342,2002:2475,2003:2199,2004:2155,2005:1979,2006:2266,2007:3023,2008:4444,2009:3740,2010:2824,2011:2162,2012:2304,2013:2642,2014:3357,2015:3091,2016:3856,2017:4319,2018:3987,2019:3663,2020:3442,2021:4051,2022:3471};
+const AUTORISES={1998:3215,1999:3739,2000:3412,2001:2855,2002:2956,2003:3364,2004:3919,2005:4692,2006:4411,2007:4934,2008:4017,2009:3693,2010:3892,2011:4323,2012:4305,2013:3761,2014:6360,2015:4558,2016:4846,2017:5048,2018:5468,2019:5619,2020:5112,2021:6105,2022:4709,2023:4431,2024:4025,2025:3541};
+const PERMIS_QP={2023:4431,2024:4025,2025:3541};
+const STOCK_2021=250325;
+const POP_FIN_2024=681973;
+const VEFA={2021:3332,2022:2305,2023:814,2024:1092,2025:1549};
+const CREDIT={2021:8.246,2022:6.630,2023:3.404,2024:4.604,2025:5.872};
+const EMPLOI={2015:40970,2016:42242,2017:43539,2018:45189,2019:46893,2020:48517,2021:50225,2022:51440,2023:50961,2024:48519,2025:47402};
+const ABORDABLE={2023:245,2024:356,2025:404};
+const SEUIL_RESORPTION=6500;
+
+// Palette (miroir des variables CSS)
+const C={ink:'#000000',muted:'#6B6B6B',hairline:'#E5E5E5',yellow:'#C89419',yellowSoft:'#F5EAC7',yellowWash:'#FBF4DD',alert:'#B91C1C',ok:'#0A6E3D',est:'#8A8A8A'};
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u202F');
+
+function params(){
+  return {
+    hh:parseFloat($('inHH').value)||2.5,
+    e23:parseInt($('inE23').value)||0,
+    e24:parseInt($('inE24').value)||0,
+    pg:parseInt($('inPG').value)||11500,
+    dest:(parseFloat($('inDEST').value)||0.2)/100,
+    lag:parseInt($('inLag').value),
+    taux:parseInt($('inTaux').value)/100
+  };
+}
+function modele(p){
+  const stock2024=STOCK_2021+ACHEVES[2022]+p.e23+p.e24;
+  const besoin2024=Math.round(POP_FIN_2024/p.hh);
+  const deficit2024=besoin2024-stock2024;
+  const seuilStab=Math.round(p.pg/p.hh)+Math.round(stock2024*p.dest);
+  return {stock2024,besoin2024,deficit2024,seuilStab};
+}
+
+// ==================== GRAPHIQUE HISTORIQUE ====================
+function chartHist(p,m){
+  const years=[]; for(let y=1970;y<=2025;y++) years.push(y);
+  const est={2023:p.e23,2024:p.e24};
+  const W=1000,H=380,mL=52,mR=14,mT=16,mB=34;
+  const iW=W-mL-mR,iH=H-mT-mB;
+  const maxV=7000;
+  const x=i=>mL+i*(iW/years.length);
+  const bw=iW/years.length-1.6;
+  const yv=v=>mT+iH*(1-v/maxV);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Production de logements 1970-2025">`;
+  s+=`<defs><pattern id="hach" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="${C.muted}"/></pattern></defs>`;
+  // bande jaune paille de surlignage du seuil de résorption
+  s+=`<rect x="${mL}" y="${yv(SEUIL_RESORPTION)-9}" width="${iW}" height="18" fill="${C.yellowSoft}"/>`;
+  for(let g=0;g<=7000;g+=1000){
+    s+=`<line x1="${mL}" y1="${yv(g)}" x2="${W-mR}" y2="${yv(g)}" stroke="${C.hairline}" stroke-width="1"/>`;
+    s+=`<text x="${mL-8}" y="${yv(g)+4}" text-anchor="end" font-family="var(--sans)" font-size="11" fill="${C.muted}">${g?(g/1000)+'\u202Fk':'0'}</text>`;
+  }
+  years.forEach((yr,i)=>{
+    const off=ACHEVES[yr], e=est[yr];
+    if(off!==undefined) s+=`<rect x="${x(i)}" y="${yv(off)}" width="${bw}" height="${iH-(yv(off)-mT)}" fill="${C.ink}"/>`;
+    else if(e) s+=`<rect x="${x(i)}" y="${yv(e)}" width="${bw}" height="${iH-(yv(e)-mT)}" fill="url(#hach)" stroke="${C.muted}" stroke-width="0.8"/>`;
+    if(yr%5===0) s+=`<text x="${x(i)+bw/2}" y="${H-12}" text-anchor="middle" font-family="var(--sans)" font-size="10.5" fill="${C.ink}">${yr}</text>`;
+  });
+  let pts=[];
+  years.forEach((yr,i)=>{ if(AUTORISES[yr]!==undefined) pts.push(`${x(i)+bw/2},${yv(AUTORISES[yr])}`); });
+  s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${C.muted}" stroke-width="2"/>`;
+  const i25=years.indexOf(2025);
+  // annotation 2025 (QP n°4147) : encart ochre discret
+  s+=`<rect x="${x(i25)+bw/2-16}" y="${yv(3541)-12}" width="32" height="24" fill="${C.yellowSoft}" stroke="${C.yellow}" stroke-width="1"/>`;
+  s+=`<circle cx="${x(i25)+bw/2}" cy="${yv(3541)}" r="4" fill="${C.ink}"/>`;
+  s+=`<text x="${x(i25)+bw/2-20}" y="${yv(3541)+4}" text-anchor="end" font-family="var(--sans)" font-size="10.5" font-weight="600" fill="${C.ink}">3\u202F541 (QP)</text>`;
+  // ligne seuil résorption
+  s+=`<line x1="${mL}" y1="${yv(SEUIL_RESORPTION)}" x2="${W-mR}" y2="${yv(SEUIL_RESORPTION)}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  s+=`<text x="${W-mR-4}" y="${yv(SEUIL_RESORPTION)-6}" text-anchor="end" font-family="var(--sans)" font-size="11" font-weight="600" fill="${C.ink}">6\u202F500 — résorption (LISER)</text>`;
+  s+=`<line x1="${mL}" y1="${yv(m.seuilStab)}" x2="${W-mR}" y2="${yv(m.seuilStab)}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="6 5" opacity=".65"/>`;
+  s+=`<text x="${W-mR-4}" y="${yv(m.seuilStab)+15}" text-anchor="end" font-family="var(--sans)" font-size="11" fill="${C.ink}" opacity=".75">${fmt(m.seuilStab)} — stabilisation</text>`;
+  s+=`</svg>`;
+  $('chartHist').innerHTML=s;
+}
+
+// ==================== BORNE HAUTE ====================
+function borneHaute(p,m){
+  const rows=[]; let deficit=m.deficit2024, stock=m.stock2024;
+  const anneesAch=Object.keys(PERMIS_QP).map(y=>parseInt(y)+p.lag);
+  anneesAch.forEach(an=>{
+    const permis=PERMIS_QP[an-p.lag];
+    const achMax=Math.round(permis*p.taux);
+    const besoinMin=Math.round(p.pg/p.hh)+Math.round(stock*p.dest);
+    const delta=besoinMin-achMax;
+    deficit+=Math.max(0,delta);
+    stock=Math.round(stock*(1-p.dest)+achMax);
+    rows.push({an,permis,achMax,besoinMin,delta,deficit});
+  });
+  let h=`<tr><th>Année d'achèvement</th><th>Permis (année −${p.lag})</th><th>Achèvements max induits</th><th>Besoin minimal</th><th>Écart annuel</th><th>Déficit cumulé</th></tr>`;
+  rows.forEach(r=>{
+    h+=`<tr><td>${r.an}</td><td>${fmt(r.permis)}</td><td>${fmt(r.achMax)}</td><td>${fmt(r.besoinMin)}</td><td class="${r.delta>0?'neg':'pos'}">${r.delta>0?'+':''}${fmt(r.delta)}</td><td class="highlight">${fmt(r.deficit)}</td></tr>`;
+  });
+  $('tblBorne').innerHTML=h;
+  const last=rows[rows.length-1];
+  const tousSous=rows.every(r=>r.achMax<m.seuilStab);
+  $('verdictBorne').innerHTML=tousSous
+    ?`Même à <b>${Math.round(p.taux*100)}&nbsp;%</b> de concrétisation des permis — l'hypothèse la plus favorable —, la production livrable reste <b>chaque année sous le seuil de stabilisation</b> (${fmt(m.seuilStab)}/an). Le déficit s'aggrave mécaniquement d'au moins <b>${fmt(last.deficit-m.deficit2024)}</b> logements entre ${rows[0].an} et ${last.an}, pour atteindre <b>~${fmt(last.deficit)}</b>. La conclusion de l'étude tient par construction&nbsp;: elle survit à la borne haute.`
+    :`Avec ces paramètres, la production livrable franchirait le seuil de stabilisation certaines années — vérifier les hypothèses (taux&nbsp;&gt;&nbsp;100&nbsp;% impossible, décalage irréaliste).`;
+}
+
+// ==================== RÉSORPTION ====================
+function resorption(p,m){
+  const rythmes=[
+    {v:3000,lab:'Moyenne années 1980'},
+    {v:3541,lab:'Autorisations 2025 (QP\u00A0n°4147)',hl:true},
+    {v:4025,lab:'Autorisations 2024 (QP\u00A0n°4147)',hl:true},
+    {v:4431,lab:'Autorisations 2023 (QP\u00A0n°4147)',hl:true},
+    {v:5000,lab:'Palier symbolique'},
+    {v:m.seuilStab,lab:'Seuil de stabilisation calculé'},
+    {v:6500,lab:'Objectif LISER'},
+    {v:8000,lab:'Scénario volontariste'}
+  ];
+  let h=`<tr><th>Rythme (logements/an dès 2025)</th><th>Référence</th><th>Déficit résorbé en…</th></tr>`;
+  rythmes.forEach(r=>{
+    let stock=m.stock2024,d=m.deficit2024,annee=null;
+    for(let y=2025;y<=2100;y++){
+      const besoinMin=Math.round(p.pg/p.hh)+Math.round(stock*p.dest);
+      const net=r.v-besoinMin;
+      d=Math.max(0,d-Math.max(0,net));
+      stock=Math.round(stock*(1-p.dest)+r.v);
+      if(d===0){annee=y;break;}
+    }
+    const res=annee?`<td class="pos">${annee} (${annee-2024} ans)</td>`:`<td class="neg">jamais (&gt;2100) — déficit croissant</td>`;
+    h+=`<tr class="${r.hl?'hl':''}"><td>${fmt(r.v)}</td><td style="text-align:left;font-family:var(--sans);color:var(--muted);font-size:13px">${r.lab}</td>${res}</tr>`;
+  });
+  $('tblResorption').innerHTML=h;
+}
+
+// ==================== PETITS MULTIPLES ====================
+function miniBar(el,titre,data,opts={}){
+  const keys=Object.keys(data).map(Number).sort((a,b)=>a-b);
+  const vals=keys.map(k=>data[k]);
+  const W=460,H=190,mL=46,mR=12,mT=32,mB=26;
+  const iW=W-mL-mR,iH=H-mT-mB;
+  const maxV=(opts.max||Math.max(...vals))*1.08;
+  const minV=opts.zero===false?Math.min(...vals)*0.96:0;
+  const x=i=>mL+i*(iW/keys.length);
+  const bw=iW/keys.length-5;
+  const yv=v=>mT+iH*(1-(v-minV)/(maxV-minV));
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  s+=`<rect x="0" y="0" width="4" height="20" fill="${C.yellow}"/>`;
+  s+=`<text x="12" y="14" font-family="var(--sans)" font-size="11" font-weight="700" letter-spacing=".05em" fill="${C.ink}">${titre.toUpperCase()}</text>`;
+  keys.forEach((k,i)=>{
+    let col=C.muted;
+    if(opts.colorFn) col=opts.colorFn(k,vals[i]);
+    else if(k===2021) col=C.ink;
+    s+=`<rect x="${x(i)}" y="${yv(vals[i])}" width="${bw}" height="${mT+iH-yv(vals[i])}" fill="${col}"/>`;
+    const showVal=!opts.valLabels||opts.valLabels.includes(k);
+    if(showVal) s+=`<text x="${x(i)+bw/2}" y="${yv(vals[i])-5}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="${C.ink}">${opts.fmt?opts.fmt(vals[i]):fmt(vals[i])}</text>`;
+    const showYr=!opts.yrStep||(k%opts.yrStep===0);
+    if(showYr) s+=`<text x="${x(i)+bw/2}" y="${H-8}" text-anchor="middle" font-family="var(--sans)" font-size="10" fill="${C.muted}">${k}${opts.star&&opts.star===k?'*':''}</text>`;
+  });
+  if(opts.refLine){
+    s+=`<rect x="${mL}" y="${yv(opts.refLine.v)-2}" width="${iW}" height="4" fill="${C.yellowSoft}"/>`;
+    s+=`<line x1="${mL}" y1="${yv(opts.refLine.v)}" x2="${W-mR}" y2="${yv(opts.refLine.v)}" stroke="${C.ink}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    s+=`<text x="${W-mR}" y="${yv(opts.refLine.v)-6}" text-anchor="end" font-family="var(--sans)" font-size="10" font-weight="600" fill="${C.ink}">${opts.refLine.lab}</text>`;
+  }
+  s+=`</svg>`;
+  el.innerHTML=s;
+}
+
+function faisceau(){
+  miniBar($('chartVEFA'),'Actes VEFA — −54 % vs 2021',VEFA,{colorFn:(k)=>k===2021?C.ink:C.muted});
+  miniBar($('chartCredit'),'Nouveaux crédits immo. (Md €)',CREDIT,{colorFn:(k)=>k===2021?C.ink:C.muted,fmt:v=>v.toFixed(2).replace('.',',')});
+  miniBar($('chartEmploi'),'Emploi construction — 3e année de baisse',EMPLOI,{zero:false,colorFn:(k)=>k===2022?C.ink:C.muted,valLabels:[2015,2022,2025],yrStep:2});
+  miniBar($('chartAbordable'),'Abordable livré (FdL+SNHBM) vs attente RENLA',ABORDABLE,{max:9486,colorFn:()=>C.ink,refLine:{v:9486,lab:'9\u202F486 ménages en attente'}});
+}
+
+// ==================== RENDU GLOBAL ====================
+function render(){
+  const p=params(),m=modele(p);
+  $('rvTaux').textContent=Math.round(p.taux*100)+' %';
+  const off=Object.entries(ACHEVES).filter(([y])=>y>=1970&&y<=2022).map(([,v])=>v);
+  $('ckMoy52').textContent=fmt(off.reduce((a,b)=>a+b,0)/off.length);
+  const s0124=Object.entries(ACHEVES).filter(([y])=>y>=2001&&y<=2022).map(([,v])=>v).reduce((a,b)=>a+b,0)+p.e23+p.e24;
+  $('ckMoy01').textContent=fmt(s0124/24);
+  $('ckStock').textContent=fmt(m.stock2024);
+  $('ckBesoin').textContent=fmt(m.besoin2024);
+  $('ckDeficit').textContent='−'+fmt(m.deficit2024);
+  $('ckSeuil').textContent='~'+fmt(m.seuilStab)+'/an';
+  chartHist(p,m);
+  borneHaute(p,m);
+  resorption(p,m);
+}
+['inHH','inE23','inE24','inPG','inDEST','inLag','inTaux'].forEach(id=>$(id).addEventListener('input',render));
+faisceau();
+render();
+</script>
+</body>
+</html>
